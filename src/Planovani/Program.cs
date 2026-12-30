@@ -17,3 +17,7 @@ foreach (Sluzba sluzba in sluzby)
 {
     Console.WriteLine($"{sluzba.Den} {sluzba.Nocni} {sluzba.Dostupni} {sluzba.PocetLekaru}");
 }
+
+HledaniRozpisu hledani = new HledaniRozpisu(sluzby);
+hledani.Obsad(0);
+Console.WriteLine($"Počet rozpisů: {hledani.PocetRozpisu}");
