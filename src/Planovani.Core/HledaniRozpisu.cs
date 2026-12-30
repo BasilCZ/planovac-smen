@@ -25,7 +25,7 @@ public class HledaniRozpisu
         _rozpis = new ulong[sluzby.Count];
         foreach (Pravidlo pravidlo in oddeleni.Pravidla)
         {
-            if (pravidlo.Typ == "po_nocni_volno")
+            if (pravidlo.Typ == TypPravidla.PoNocniVolno)
             {
                 _poNocniVolno = true;
             }
@@ -47,12 +47,12 @@ public class HledaniRozpisu
             {
                 if (pravidlo.Lekari.Contains(oddeleni.Lekari[i].Jmeno))
                 {
-                    if (pravidlo.Typ == "minimum")
+                    if (pravidlo.Typ == TypPravidla.Minimum)
                     {
                         _minimum[i] = pravidlo.Pocet;
                     }
 
-                    if (pravidlo.Typ == "maximum")
+                    if (pravidlo.Typ == TypPravidla.Maximum)
                     {
                         _maximum[i] = pravidlo.Pocet;
                     }
@@ -175,12 +175,12 @@ public class HledaniRozpisu
         for (int i = 0; i < _pravidla.Count; i++)
         {
             int pocet = SpocitejLekare(_rozpis[poradi] & _skupiny[i]);
-            if (_pravidla[i].Typ == "kvalifikace" && pocet < _pravidla[i].Pocet)
+            if (_pravidla[i].Typ == TypPravidla.Kvalifikace && pocet < _pravidla[i].Pocet)
             {
                 return false;
             }
 
-            if (_pravidla[i].Typ == "nesmi_spolu" && pocet > 1)
+            if (_pravidla[i].Typ == TypPravidla.NesmiSpolu && pocet > 1)
             {
                 return false;
             }

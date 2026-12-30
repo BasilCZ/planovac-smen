@@ -32,7 +32,7 @@ public static class PripravaSluzeb
         string typSluzby = ZjistiTyp(nocni);
         foreach (Pravidlo pravidlo in oddeleni.Pravidla)
         {
-            if (pravidlo.Typ == "obsazeni")
+            if (pravidlo.Typ == TypPravidla.Obsazeni)
             {
                 if (pravidlo.Sluzba == typSluzby || pravidlo.Sluzba == "")
                 {
@@ -98,7 +98,7 @@ public static class PripravaSluzeb
                 sediDen = false;
             }
 
-            if (pravidlo.Typ == "nemuze" && sediSluzba && sediDen)
+            if (pravidlo.Typ == TypPravidla.Nemuze && sediSluzba && sediDen)
             {
                 ulong cisloLekare = 1;
                 foreach (Lekar lekar in oddeleni.Lekari)

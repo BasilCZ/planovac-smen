@@ -2,7 +2,7 @@ namespace Planovani.Core;
 
 public class Pravidlo
 {
-    private string _typ = "";
+    private TypPravidla _typ;
     private string _sluzba = "";
     private List<string> _lekari = new();
     private List<string> _dny = new();
@@ -10,10 +10,10 @@ public class Pravidlo
     private string _kvalifikace = "";
     private List<string> _kolegove = new();
 
-    public string Typ
+    public TypPravidla Typ
     {
         get => _typ;
-        set => _typ = value ?? throw new ArgumentNullException(nameof(value));
+        set => _typ = value;
     }
 
     public string Sluzba

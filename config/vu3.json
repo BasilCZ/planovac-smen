@@ -12,13 +12,13 @@
     { "Jmeno": "Hana", "Kvalifikace": ["anesteziologie"] }
   ],
   "Pravidla": [
-    { "Typ": "obsazeni", "Pocet": 2 },
-    { "Typ": "kvalifikace", "Kvalifikace": "chirurgie", "Pocet": 1 },
-    { "Typ": "nesmi_spolu", "Lekari": ["Barbora", "Cyril"] },
-    { "Typ": "jen_s", "Lekari": ["David"], "Kolegove": ["Adam", "Gabriela"] },
-    { "Typ": "nemuze", "Lekari": ["Eva"], "Dny": ["ut", "ct"] },
-    { "Typ": "nemuze", "Lekari": ["Filip"], "Dny": ["so", "ne"] },
-    { "Typ": "nemuze", "Lekari": ["Hana"], "Sluzba": "nocni" },
-    { "Typ": "ne_dve_noci", "Lekari": ["Gabriela"] }
+    { "Typ": "Obsazeni", "Pocet": 2 },
+    { "Typ": "Kvalifikace", "Kvalifikace": "chirurgie", "Pocet": 1 },
+    { "Typ": "NesmiSpolu", "Lekari": ["Barbora", "Cyril"] },
+    { "Typ": "JenS", "Lekari": ["David"], "Kolegove": ["Adam", "Gabriela"] },
+    { "Typ": "Nemuze", "Lekari": ["Eva"], "Dny": ["ut", "ct"] },
+    { "Typ": "Nemuze", "Lekari": ["Filip"], "Dny": ["so", "ne"] },
+    { "Typ": "Nemuze", "Lekari": ["Hana"], "Sluzba": "nocni" },
+    { "Typ": "NeDveNoci", "Lekari": ["Gabriela"] }
   ]
 }

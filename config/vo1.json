@@ -6,7 +6,7 @@
     { "Jmeno": "Barbora" }
   ],
   "Pravidla": [
-    { "Typ": "obsazeni", "Sluzba": "denni", "Pocet": 1 },
-    { "Typ": "obsazeni", "Sluzba": "nocni", "Pocet": 1 }
+    { "Typ": "Obsazeni", "Sluzba": "denni", "Pocet": 1 },
+    { "Typ": "Obsazeni", "Sluzba": "nocni", "Pocet": 1 }
   ]
 }
