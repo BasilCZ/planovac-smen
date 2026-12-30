@@ -9,6 +9,7 @@ public class HledaniRozpisu
     private int[] _odslouzeno;
     private int[] _minimum;
     private int[] _maximum;
+    private ulong[] _cisla;
         
 
     public long PocetRozpisu
@@ -32,10 +33,14 @@ public class HledaniRozpisu
         _odslouzeno = new int[pocetLekaru];
         _minimum = new int[pocetLekaru];
         _maximum = new int[pocetLekaru];
-
+        _cisla = new ulong[pocetLekaru];
+        ulong cislo = 1;
+        
         for (int i = 0; i < pocetLekaru; i++)
         {
             _maximum[i] = sluzby.Count;
+            _cisla[i] = cislo;
+            cislo *= 2;
             foreach (Pravidlo pravidlo in oddeleni.Pravidla)
             {
                 if (pravidlo.Lekari.Contains(oddeleni.Lekari[i].Jmeno))
@@ -65,22 +70,7 @@ public class HledaniRozpisu
             return;
         }
 
-        Sluzba sluzba = _sluzby[poradi];
-        int lekar = 0;
-        for (ulong cislo = 1; cislo <= sluzba.Dostupni; cislo = cislo * 2)
-        {
-            if ((sluzba.Dostupni & cislo) != 0)
-            {
-                if (MaVolno(poradi, cislo) && _odslouzeno[lekar] < _maximum[lekar])
-                {
-                    _rozpis[poradi] = cislo;
-                    _odslouzeno[lekar]++;
-                    Obsad(poradi + 1);
-                    _odslouzeno[lekar]--;
-                }
-            }
-            lekar++;
-        }
+        VyberLekare(poradi, _sluzby[poradi].PocetLekaru, 0);
     }
 
     private bool MaVolno(int poradi, ulong cislo)
@@ -90,7 +80,7 @@ public class HledaniRozpisu
             return true;
         }
 
-        if (_rozpis[poradi - 1] != cislo)
+        if ((_rozpis[poradi - 1] & cislo) == 0)
         {
             return true;
         }
@@ -114,5 +104,35 @@ public class HledaniRozpisu
         }
 
         return true;
+    }
+
+    private void VyberLekare(int poradi, int zbyva, int prvni)
+    {
+        if (zbyva == 0)
+        {
+            Obsad(poradi + 1);
+            return;
+        }
+        for (int i = prvni; i < _cisla.Length; i++)
+        {
+            bool smi;
+            if ((_sluzby[poradi].Dostupni & _cisla[i]) != 0)
+            {
+                smi = true;
+            }
+            else
+            {
+                smi = false;
+            }
+
+            if (smi && MaVolno(poradi, _cisla[i]) && _odslouzeno[i] < _maximum[i])
+            {
+                _rozpis[poradi] += _cisla[i];
+                _odslouzeno[i]++;
+                VyberLekare(poradi, zbyva -1, i + 1);
+                _odslouzeno[i]--;
+                _rozpis[poradi] -= _cisla[i];
+            }
+        }
     }
 }
