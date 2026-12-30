@@ -1,0 +1,20 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 7,
+  "Lekari": [
+    { "Jmeno": "Adam" },
+    { "Jmeno": "Barbora" },
+    { "Jmeno": "Cyril" },
+    { "Jmeno": "David" },
+    { "Jmeno": "Eva" }
+  ],
+  "Pravidla": [
+    { "Typ": "obsazeni", "Pocet": 1 },
+    { "Typ": "nemuze", "Lekari": ["Adam"], "Dny": ["po", "st"] },
+    { "Typ": "nemuze", "Lekari": ["Barbora"], "Dny": ["so", "ne"] },
+    { "Typ": "nemuze", "Lekari": ["Cyril"], "Sluzba": "denni" },
+    { "Typ": "minimum", "Lekari": ["David"], "Pocet": 2 },
+    { "Typ": "maximum", "Lekari": ["Eva"], "Pocet": 3 },
+    { "Typ": "po_nocni_volno" }
+  ]
+}

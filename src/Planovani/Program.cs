@@ -1,6 +1,6 @@
 ﻿using Planovani.Core;
 
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vo1.json");
+Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
 Console.WriteLine(oddeleni.PocetDni);
 Console.WriteLine(oddeleni.Pravidla.Count);
 Console.WriteLine(oddeleni.Zacatek);

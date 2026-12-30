@@ -4,9 +4,9 @@ public class HledaniRozpisu
 {
     private List<Sluzba> _sluzby;
     private ulong[] _rozpis;
-    private int _pocetRozpisu;
+    private long _pocetRozpisu;
 
-    public int PocetRozpisu
+    public long PocetRozpisu
     {
         get => _pocetRozpisu;
     }
