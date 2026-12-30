@@ -1,0 +1,12 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 2,
+  "Lekari": [
+    { "Jmeno": "Adam" },
+    { "Jmeno": "Barbora" }
+  ],
+  "Pravidla": [
+    { "Typ": "obsazeni", "Sluzba": "denni", "Pocet": 1 },
+    { "Typ": "obsazeni", "Sluzba": "nocni", "Pocet": 1 }
+  ]
+}
