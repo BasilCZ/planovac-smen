@@ -10,6 +10,8 @@ public class HledaniRozpisu
     private int[] _minimum;
     private int[] _maximum;
     private ulong[] _cisla;
+    private List<Pravidlo> _pravidla;
+    private ulong[] _skupiny;
         
 
     public long PocetRozpisu
@@ -54,6 +56,20 @@ public class HledaniRozpisu
                     {
                         _maximum[i] = pravidlo.Pocet;
                     }
+                }
+            }
+        }
+
+        _pravidla = oddeleni.Pravidla;
+        _skupiny = new ulong[_pravidla.Count];
+        for (int i = 0; i < _pravidla.Count; i++)
+        {
+            for (int j = 0; j < pocetLekaru; j++)
+            {
+                Lekar lekar = oddeleni.Lekari[j];
+                if (_pravidla[i].Lekari.Contains(lekar.Jmeno) || lekar.Kvalifikace.Contains(_pravidla[i].Kvalifikace))
+                {
+                    _skupiny[i] += _cisla[j];
                 }
             }
         }
@@ -110,7 +126,11 @@ public class HledaniRozpisu
     {
         if (zbyva == 0)
         {
-            Obsad(poradi + 1);
+            if (JeSluzbaPlatna(poradi))
+            {
+                Obsad(poradi + 1);
+            }
+
             return;
         }
         for (int i = prvni; i < _cisla.Length; i++)
@@ -134,5 +154,38 @@ public class HledaniRozpisu
                 _rozpis[poradi] -= _cisla[i];
             }
         }
+    }
+
+    private int SpocitejLekare(ulong skupina)
+    {
+        int pocet = 0;
+        foreach (ulong cislo in _cisla)
+        {
+            if ((skupina & cislo) != 0)
+            {
+                pocet++;
+            }
+        }
+
+        return pocet;
+    }
+
+    private bool JeSluzbaPlatna(int poradi)
+    {
+        for (int i = 0; i < _pravidla.Count; i++)
+        {
+            int pocet = SpocitejLekare(_rozpis[poradi] & _skupiny[i]);
+            if (_pravidla[i].Typ == "kvalifikace" && pocet < _pravidla[i].Pocet)
+            {
+                return false;
+            }
+
+            if (_pravidla[i].Typ == "nesmi_spolu" && pocet > 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

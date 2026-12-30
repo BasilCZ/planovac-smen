@@ -7,6 +7,8 @@ public class Pravidlo
     private List<string> _lekari = new();
     private List<string> _dny = new();
     private int _pocet;
+    private string _kvalifikace = "";
+    private List<string> _kolegove = new();
 
     public string Typ
     {
@@ -36,5 +38,17 @@ public class Pravidlo
     {
         get => _pocet;
         set => _pocet = value;
+    }
+
+    public string Kvalifikace
+    {
+        get => _kvalifikace;
+        set => _kvalifikace = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public List<string> Kolegove
+    {
+        get => _kolegove;
+        set => _kolegove = value ?? throw new ArgumentNullException(nameof(value));
     }
 }
