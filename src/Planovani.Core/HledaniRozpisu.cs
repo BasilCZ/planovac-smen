@@ -12,6 +12,7 @@ public class HledaniRozpisu
     private ulong[] _cisla;
     private List<Pravidlo> _pravidla;
     private ulong[] _skupiny;
+    private ulong[] _kolegove;
         
 
     public long PocetRozpisu
@@ -62,6 +63,7 @@ public class HledaniRozpisu
 
         _pravidla = oddeleni.Pravidla;
         _skupiny = new ulong[_pravidla.Count];
+        _kolegove = new ulong[_pravidla.Count];
         for (int i = 0; i < _pravidla.Count; i++)
         {
             for (int j = 0; j < pocetLekaru; j++)
@@ -70,6 +72,11 @@ public class HledaniRozpisu
                 if (_pravidla[i].Lekari.Contains(lekar.Jmeno) || lekar.Kvalifikace.Contains(_pravidla[i].Kvalifikace))
                 {
                     _skupiny[i] += _cisla[j];
+                }
+
+                if (_pravidla[i].Kolegove.Contains(lekar.Jmeno))
+                {
+                    _kolegove[i] += _cisla[j];
                 }
             }
         }
@@ -183,6 +190,19 @@ public class HledaniRozpisu
             if (_pravidla[i].Typ == TypPravidla.NesmiSpolu && pocet > 1)
             {
                 return false;
+            }
+
+            if (_pravidla[i].Typ == TypPravidla.JenS && pocet > 0 && (_rozpis[poradi] & _kolegove[i]) == 0)
+            {
+                return false;
+            }
+
+            if (_pravidla[i].Typ == TypPravidla.NeDveNoci && _sluzby[poradi].Nocni && poradi >= 2)
+            {
+                if ((_rozpis[poradi] & _rozpis[poradi - 2] & _skupiny[i]) != 0)
+                {
+                    return false;
+                }
             }
         }
 
