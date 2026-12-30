@@ -1,0 +1,40 @@
+namespace Planovani.Core;
+
+public class Pravidlo
+{
+    private string _typ = "";
+    private string _sluzba = "";
+    private List<string> _lekari = new();
+    private List<string> _dny = new();
+    private int _pocet;
+
+    public string Typ
+    {
+        get => _typ;
+        set => _typ = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public string Sluzba
+    {
+        get => _sluzba;
+        set => _sluzba = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public List<string> Lekari
+    {
+        get => _lekari;
+        set => _lekari = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public List<string> Dny
+    {
+        get => _dny;
+        set => _dny = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public int Pocet
+    {
+        get => _pocet;
+        set => _pocet = value;
+    }
+}
