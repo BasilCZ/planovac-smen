@@ -6,6 +6,10 @@ public class HledaniRozpisu
     private ulong[] _rozpis;
     private long _pocetRozpisu;
     private bool _poNocniVolno = false;
+    private int[] _odslouzeno;
+    private int[] _minimum;
+    private int[] _maximum;
+        
 
     public long PocetRozpisu
     {
@@ -23,27 +27,59 @@ public class HledaniRozpisu
                 _poNocniVolno = true;
             }
         }
+
+        int pocetLekaru = oddeleni.Lekari.Count;
+        _odslouzeno = new int[pocetLekaru];
+        _minimum = new int[pocetLekaru];
+        _maximum = new int[pocetLekaru];
+
+        for (int i = 0; i < pocetLekaru; i++)
+        {
+            _maximum[i] = sluzby.Count;
+            foreach (Pravidlo pravidlo in oddeleni.Pravidla)
+            {
+                if (pravidlo.Lekari.Contains(oddeleni.Lekari[i].Jmeno))
+                {
+                    if (pravidlo.Typ == "minimum")
+                    {
+                        _minimum[i] = pravidlo.Pocet;
+                    }
+
+                    if (pravidlo.Typ == "maximum")
+                    {
+                        _maximum[i] = pravidlo.Pocet;
+                    }
+                }
+            }
+        }
     }
 
     public void Obsad(int poradi)
     {
         if (poradi == _sluzby.Count)
         {
-            _pocetRozpisu++;
+            if (MaMinimum())
+            {
+                _pocetRozpisu++;
+            }
             return;
         }
 
         Sluzba sluzba = _sluzby[poradi];
+        int lekar = 0;
         for (ulong cislo = 1; cislo <= sluzba.Dostupni; cislo = cislo * 2)
         {
             if ((sluzba.Dostupni & cislo) != 0)
             {
-                if (MaVolno(poradi, cislo))
+                if (MaVolno(poradi, cislo) && _odslouzeno[lekar] < _maximum[lekar])
                 {
                     _rozpis[poradi] = cislo;
+                    _odslouzeno[lekar]++;
                     Obsad(poradi + 1);
+                    _odslouzeno[lekar]--;
                 }
             }
+            lekar++;
         }
     }
 
@@ -65,5 +101,18 @@ public class HledaniRozpisu
         }
 
         return !_poNocniVolno;
+    }
+
+    private bool MaMinimum()
+    {
+        for (int i = 0; i < _odslouzeno.Length; i++)
+        {
+            if (_odslouzeno[i] < _minimum[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
