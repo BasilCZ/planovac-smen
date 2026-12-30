@@ -10,13 +10,11 @@ public class Sluzba
     public int Den
     {
         get => _den;
-        set => _den = value;
     }
 
     public bool Nocni
     {
         get => _nocni;
-        set => _nocni = value;
     }
 
     public int PocetLekaru
@@ -31,9 +29,10 @@ public class Sluzba
         set => _dostupni = value;
     }
 
-    public Sluzba(int den, bool nocni)
+    public Sluzba(int den, bool nocni, ulong dostupni)
     {
         _den = den;
         _nocni = nocni;
+        _dostupni = dostupni;
     }
 }
