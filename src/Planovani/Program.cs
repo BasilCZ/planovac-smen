@@ -19,5 +19,11 @@ foreach (Sluzba sluzba in sluzby)
 }
 
 HledaniRozpisu hledani = new HledaniRozpisu(oddeleni, sluzby);
-hledani.Obsad(0);
+
+List<ulong[]> ulohy = hledani.VytvorUlohy(2);
+Console.WriteLine($"Počet úloh: {ulohy.Count}");
+foreach (ulong[] uloha in ulohy)
+{
+    hledani.VyresUlohu(uloha,2);
+}
 Console.WriteLine($"Počet rozpisů: {hledani.PocetRozpisu}");

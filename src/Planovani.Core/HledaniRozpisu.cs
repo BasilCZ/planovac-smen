@@ -13,6 +13,8 @@ public class HledaniRozpisu
     private List<Pravidlo> _pravidla;
     private ulong[] _skupiny;
     private ulong[] _kolegove;
+    private int _hloubka = -1;
+    private List<ulong[]> _ulohy = new();
         
 
     public long PocetRozpisu
@@ -84,6 +86,11 @@ public class HledaniRozpisu
 
     public void Obsad(int poradi)
     {
+        if (poradi == _hloubka)
+        {
+            _ulohy.Add((ulong[]) _rozpis.Clone());
+            return;
+        }
         if (poradi == _sluzby.Count)
         {
             if (MaMinimum())
@@ -207,5 +214,34 @@ public class HledaniRozpisu
         }
 
         return true;
+    }
+
+    public List<ulong[]> VytvorUlohy(int hloubka)
+    {
+        _hloubka = hloubka;
+        Obsad(0);
+        _hloubka = -1;
+        return _ulohy;
+    }
+
+    public void VyresUlohu(ulong[] uloha, int hloubka)
+    {
+        for (int i = 0; i < _rozpis.Length; i++)
+        {
+            _rozpis[i] = uloha[i];
+        }
+
+        for (int i = 0; i < _cisla.Length; i++)
+        {
+            _odslouzeno[i] = 0;
+            for (int j = 0; j < hloubka; j++)
+            {
+                if ((_rozpis[j] & _cisla[i]) != 0)
+                {
+                    _odslouzeno[i]++;
+                }
+            }
+        }
+        Obsad(hloubka);
     }
 }
