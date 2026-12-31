@@ -15,17 +15,19 @@ public class HledaniRozpisu
     private ulong[] _kolegove;
     private int _hloubka = -1;
     private List<ulong[]> _ulohy = new();
+    private Rizeni _rizeni;
         
 
     public long PocetRozpisu
     {
-        get => _pocetRozpisu;
+        get => Interlocked.Read(ref _pocetRozpisu);
     }
 
-    public HledaniRozpisu(Oddeleni oddeleni, List<Sluzba> sluzby)
+    public HledaniRozpisu(Oddeleni oddeleni, List<Sluzba> sluzby, Rizeni rizeni)
     {
         _sluzby = sluzby;
         _rozpis = new ulong[sluzby.Count];
+        _rizeni = rizeni;
         foreach (Pravidlo pravidlo in oddeleni.Pravidla)
         {
             if (pravidlo.Typ == TypPravidla.PoNocniVolno)
@@ -86,6 +88,10 @@ public class HledaniRozpisu
 
     public void Obsad(int poradi)
     {
+        if (!_rizeni.SmiPokracovat())
+        {
+            return;
+        }
         if (poradi == _hloubka)
         {
             _ulohy.Add((ulong[]) _rozpis.Clone());

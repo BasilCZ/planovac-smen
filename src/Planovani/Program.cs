@@ -1,34 +1,45 @@
-﻿using System.Diagnostics;
-using Planovani.Core;
+﻿using Planovani.Core;
 
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vu3.json");
-Console.WriteLine(oddeleni.PocetDni);
-Console.WriteLine(oddeleni.Pravidla.Count);
-Console.WriteLine(oddeleni.Zacatek);
+Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
+ParalelniHledani? hledani = null;
+bool konec = false;
 
-foreach (Lekar lekar in oddeleni.Lekari)
+Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, konec");
+while (!konec)
 {
-    Console.WriteLine(lekar.Jmeno);
-    Console.WriteLine(lekar.Kvalifikace.Count);
-}
+    Console.Write("> ");
+    string prikaz = Console.ReadLine() ?? "konec";
+    switch (prikaz)
+    {
+        case "start":
+            hledani?.Zastav();
+            hledani = new ParalelniHledani(oddeleni);
+            hledani.Spust(8);
+            break;
+        case "pauza":
+            hledani?.Pozastav();
+            Console.Write(hledani?.Stav());
+            break;
+        case "pokracuj":
+            hledani?.Pokracuj();
+            break;
+        case "stop":
+            if (hledani != null)
+            {
+                hledani.Zastav();
+                Console.WriteLine($"Nalezeno rozpisů: {hledani.PocetRozpisu}");
+            }
 
-List<Sluzba> sluzby = PripravaSluzeb.Vytvor(oddeleni);
-
-foreach (Sluzba sluzba in sluzby)
-{
-    Console.WriteLine($"{sluzba.Den} {sluzba.Nocni} {sluzba.Dostupni} {sluzba.PocetLekaru}");
-}
-
-Stopwatch stopky = Stopwatch.StartNew();
-HledaniRozpisu stary = new HledaniRozpisu(oddeleni, sluzby);
-stary.Obsad(0);
-Console.WriteLine($"Bez vláken: {stopky.ElapsedMilliseconds}, počet rozpisů: {stary.PocetRozpisu}");
-
-int[] poctyVlaken = {1,2,4,8};
-foreach (int pocetVlaken in poctyVlaken)
-{
-    stopky.Restart();
-    ParalelniHledani nove = new ParalelniHledani(oddeleni);
-    nove.Spust(pocetVlaken);
-    Console.WriteLine($"Vlaken: {pocetVlaken}: čas je {stopky.ElapsedMilliseconds} a rozpisů je {nove.PocetRozpisu}");
+            break;
+        case "konec":
+            hledani?.Zastav();
+            konec = true;
+            break;
+        case "stav":
+            Console.Write(hledani?.Stav());
+            break;
+        default:
+            Console.WriteLine("Neznámý příkaz");
+            break;
+    }
 }
