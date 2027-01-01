@@ -1,6 +1,9 @@
 ﻿using Planovani.Core;
 
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vu3.json");
+Thread.CurrentThread.Name = "Hlavní";
+Zaznam zaznam = new Zaznam();
+zaznam.Zapis("spuštění aplikace", 0, 0);
+Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
 ParalelniHledani? hledani = null;
 bool konec = false;
 int limit = 0;
@@ -15,7 +18,7 @@ while (!konec)
     {
         case "start":
             hledani?.Zastav();
-            hledani = new ParalelniHledani(oddeleni, limit, sekundy);
+            hledani = new ParalelniHledani(oddeleni, limit, sekundy, zaznam);
             hledani.Spust(8);
             break;
         case "pauza":

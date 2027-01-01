@@ -12,6 +12,7 @@ public class ParalelniHledani
     private HledaniRozpisu[] _hledani = [];
     private int[] _uloha = [];
     private Vysledky _vysledky;
+    private Zaznam _zaznam;
 
     public long PocetRozpisu
     {
@@ -27,8 +28,9 @@ public class ParalelniHledani
         }
     }
 
-    public ParalelniHledani(Oddeleni oddeleni, long limit, int sekundy)
+    public ParalelniHledani(Oddeleni oddeleni, long limit, int sekundy, Zaznam zaznam)
     {
+        _zaznam = zaznam;
         _rizeni = new Rizeni(limit, sekundy);
         _oddeleni = oddeleni;
         _sluzby = PripravaSluzeb.Vytvor(oddeleni);
@@ -40,19 +42,30 @@ public class ParalelniHledani
 
     private void Pracuj(int index)
     {
-        int cislo = Interlocked.Increment(ref _posledniUloha);
-        while (cislo < _ulohy.Count && _rizeni.SmiPokracovat())
+        try
         {
-            _uloha[index] = cislo + 1;
-            _hledani[index].VyresUlohu(_ulohy[cislo], _hloubka);
-            cislo = Interlocked.Increment(ref _posledniUloha);
+            int cislo = Interlocked.Increment(ref _posledniUloha);
+            while (cislo < _ulohy.Count && _rizeni.SmiPokracovat())
+            {
+                _uloha[index] = cislo + 1;
+                _zaznam.Zapis("start", cislo+1, 0);
+                long predtim = _hledani[index].PocetRozpisu;
+                _hledani[index].VyresUlohu(_ulohy[cislo], _hloubka);
+                _zaznam.Zapis("hotovo", cislo + 1, _hledani[index].PocetRozpisu - predtim);
+                cislo = Interlocked.Increment(ref _posledniUloha);
+            }
+            _zaznam.Zapis("konec vlákna", 0, _hledani[index].PocetRozpisu);
         }
-
+        catch (Exception e)
+        {
+            _zaznam.Zapis($"chyba {e.Message}", _uloha[index], 0);
+        }
         _uloha[index] = 0;
     }
     
     public void Spust(int pocetVlaken)
     {
+        _zaznam.Zapis("spuštění", _ulohy.Count, 0);
         _rizeni.SpustOdpocet();
         _vlakna = new Thread[pocetVlaken];
         _hledani = new HledaniRozpisu[pocetVlaken];
@@ -67,19 +80,21 @@ public class ParalelniHledani
             int index = i;
             _vlakna[i] = new Thread(() => Pracuj(index));
             _vlakna[i].IsBackground = true;
+            _vlakna[i].Name = $"Vlákno {i + 1}";
             _vlakna[i].Start();
-
         }
     }
 
     public void Pozastav()
     {
         _rizeni.Pozastav();
+        _zaznam.Zapis("pauza", 0, PocetRozpisu);
     }
 
     public void Pokracuj()
     {
         _rizeni.Pokracuj();
+        _zaznam.Zapis("pokračování", 0, PocetRozpisu);
     }
 
     public void Zastav()
@@ -89,6 +104,7 @@ public class ParalelniHledani
         {
             vlakno.Join();
         }
+        _zaznam.Zapis("zastavení", 0, PocetRozpisu);
     }
 
     public string Stav()
