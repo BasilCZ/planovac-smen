@@ -1,4 +1,6 @@
-bin/
+/src/*/bin/
+/test/*/bin/
+/bin/*.pdb
 obj/
 /packages/
 riderModule.iml
@@ -6,3 +8,4 @@ riderModule.iml
 .idea/
 *.DotSettings.user
 logs/
+rozpisy.txt

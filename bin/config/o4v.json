@@ -1,0 +1,31 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 28,
+  "Lekari": [
+    { "Jmeno": "Adam" },
+    { "Jmeno": "Barbora" },
+    { "Jmeno": "Cyril" },
+    { "Jmeno": "David" },
+    { "Jmeno": "Eva" },
+    { "Jmeno": "Filip" },
+    { "Jmeno": "Gabriela" },
+    { "Jmeno": "Hana" },
+    { "Jmeno": "Ivan" },
+    { "Jmeno": "Jana" }
+  ],
+  "Pravidla": [
+    { "Typ": "Obsazeni", "Sluzba": "denni", "Dny": ["po", "ut", "st", "ct", "pa"], "Pocet": 3 },
+    { "Typ": "Obsazeni", "Sluzba": "denni", "Dny": ["so", "ne"], "Pocet": 2 },
+    { "Typ": "Obsazeni", "Sluzba": "nocni", "Pocet": 2 },
+    { "Typ": "Nemuze", "Lekari": ["Adam"], "ZacinaDnem": 8, "KonciDnem": 14 },
+    { "Typ": "Nemuze", "Lekari": ["Barbora"], "Dny": ["po"], "KonciDnem": 21 },
+    { "Typ": "Nemuze", "Lekari": ["Cyril"], "Sluzba": "nocni", "KonciDnem": 14 },
+    { "Typ": "Maximum", "Lekari": ["David"], "Pocet": 8 },
+    { "Typ": "NesmiSpolu", "Lekari": ["Eva", "Filip"], "Dny": ["po", "ut", "st", "ct", "pa"] },
+    { "Typ": "MaximumVKuse", "Lekari": ["Gabriela"], "Pocet": 3 },
+    { "Typ": "Minimum", "Lekari": ["Hana"], "Sluzba": "denni", "ZacinaDnem": 1, "KonciDnem": 7, "Pocet": 1 },
+    { "Typ": "Minimum", "Lekari": ["Hana"], "Sluzba": "denni", "ZacinaDnem": 8, "KonciDnem": 14, "Pocet": 1 },
+    { "Typ": "Minimum", "Lekari": ["Hana"], "Sluzba": "denni", "ZacinaDnem": 15, "KonciDnem": 21, "Pocet": 1 },
+    { "Typ": "Minimum", "Lekari": ["Hana"], "Sluzba": "denni", "ZacinaDnem": 22, "KonciDnem": 28, "Pocet": 1 }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 7,
+  "Lekari": [
+    { "Jmeno": "Adam", "Kvalifikace": ["chirurgie"] },
+    { "Jmeno": "Barbora", "Kvalifikace": ["chirurgie"] },
+    { "Jmeno": "Cyril", "Kvalifikace": ["chirurgie"] },
+    { "Jmeno": "David" },
+    { "Jmeno": "Eva" },
+    { "Jmeno": "Filip" },
+    { "Jmeno": "Gabriela", "Kvalifikace": ["chirurgie", "intenzivni medicina"] },
+    { "Jmeno": "Hana", "Kvalifikace": ["anesteziologie"] }
+  ],
+  "Pravidla": [
+    { "Typ": "Obsazeni", "Pocet": 2 },
+    { "Typ": "Kvalifikace", "Kvalifikace": "chirurgie", "Pocet": 1 },
+    { "Typ": "NesmiSpolu", "Lekari": ["Barbora", "Cyril"] },
+    { "Typ": "JenS", "Lekari": ["David"], "Kolegove": ["Adam", "Gabriela"] },
+    { "Typ": "Nemuze", "Lekari": ["Eva"], "Dny": ["ut", "ct"] },
+    { "Typ": "Nemuze", "Lekari": ["Filip"], "Dny": ["so", "ne"] },
+    { "Typ": "Nemuze", "Lekari": ["Hana"], "Sluzba": "nocni" },
+    { "Typ": "NeDveNoci", "Lekari": ["Gabriela"] }
+  ]
+}
