@@ -7,8 +7,16 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    </PropertyGroup>
+
     <ItemGroup>
-      <ProjectReference Include="..\Planovani.Core\Planovani.Core.csproj" />
+        <ProjectReference Include="..\Planovani.Core\Planovani.Core.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="..\..\config\*.json" Link="config\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

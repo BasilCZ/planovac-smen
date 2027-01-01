@@ -1,6 +1,9 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
 using Planovani.Core;
 
+
+Console.OutputEncoding = Encoding.UTF8;
 Thread.CurrentThread.Name = "Hlavní";
 Zaznam zaznam = new Zaznam();
 zaznam.Zapis("spuštění aplikace", 0, 0);
