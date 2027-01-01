@@ -1,3 +1,4 @@
+// Jedna denní nebo noční služba (Ondřej Kučera, C4c)
 namespace Planovani.Core;
 
 public class Sluzba

@@ -1,3 +1,4 @@
+// Pauza, zastavení a limity (Ondřej Kučera, C4c)
 namespace Planovani.Core;
 
 public class Rizeni

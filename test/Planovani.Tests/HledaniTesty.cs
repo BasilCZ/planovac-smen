@@ -1,4 +1,5 @@
-﻿using Planovani.Core;
+﻿// Testy (Ondřej Kučera, C4c)
+using Planovani.Core;
 
 namespace Planovani.Tests;
 

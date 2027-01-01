@@ -1,3 +1,4 @@
+// Log do CSV (Ondřej Kučera, C4c)
 using System.Text;
 
 namespace Planovani.Core;

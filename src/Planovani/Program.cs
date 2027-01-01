@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿// Příkazy a výpis do konzole (Ondřej Kučera, C4c)
+using System.Text;
 using System.Text.Json;
 using Planovani.Core;
 

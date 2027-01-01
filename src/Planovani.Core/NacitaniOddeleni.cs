@@ -1,3 +1,4 @@
+// Načtení zadání ze souboru (Ondřej Kučera, C4c)
 using System.Text.Json;
 
 namespace Planovani.Core;

@@ -1,3 +1,4 @@
+// Druhy pravidel (Ondřej Kučera, C4c)
 using System.Text.Json.Serialization;
 
 namespace Planovani.Core;

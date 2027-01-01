@@ -1,3 +1,4 @@
+// Kontrola zadání (Ondřej Kučera, C4c)
 namespace Planovani.Core;
 
 public static class OvereniOddeleni

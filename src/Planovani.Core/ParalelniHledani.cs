@@ -1,3 +1,4 @@
+// Vlákna a rozdělení práce (Ondřej Kučera, C4c)
 namespace Planovani.Core;
 
 public class ParalelniHledani

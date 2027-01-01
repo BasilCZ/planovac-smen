@@ -1,3 +1,4 @@
+// Jedno pravidlo ze zadání (Ondřej Kučera, C4c)
 namespace Planovani.Core;
 
 public class Pravidlo
