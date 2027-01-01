@@ -128,6 +128,22 @@ public class ParalelniHledani
         {
             stav = "pozastaveno";
         }
+        
+        if (stav == "neběží" && _vlakna.Length > 0)
+        {
+            if (_rizeni.Zastaveno)
+            {
+                stav = "zastaveno";
+            }
+            else if (PocetRozpisu == 0)
+            {
+                stav = "hotovo, přípustný rozpis neexistuje";
+            }
+            else
+            {
+                stav = "hotovo";
+            }
+        }
 
         int rozdano = Math.Min(_posledniUloha + 1, _ulohy.Count);
         string text = $"Stav: {stav}, rozpisů: {PocetRozpisu:N0}, rozdáno úloh: {rozdano} z {_ulohy.Count}\n";
