@@ -12,38 +12,59 @@ public static class PripravaSluzeb
             vsichni = vsichni + cisloLekare;
             cisloLekare = cisloLekare * 2;
         }
-        int pocetDenni = ZjistiPocet(oddeleni, false);
-        int pocetNoci = ZjistiPocet(oddeleni, true);
+
         for (int i = 0; i < oddeleni.PocetDni; i++)
         {
-            Sluzba denniSluzba = new Sluzba(i, false, pocetDenni, vsichni);
-            Sluzba nocniSluzba = new Sluzba(i, true, pocetNoci, vsichni);
+            Sluzba denniSluzba = new Sluzba(i, false, ZjistiPocet(oddeleni, i, false), vsichni);
+            Sluzba nocniSluzba = new Sluzba(i, true, ZjistiPocet(oddeleni, i, true), vsichni);
             OdeberNedostupne(oddeleni, denniSluzba);
             OdeberNedostupne(oddeleni, nocniSluzba);
             seznamSluzeb.Add(denniSluzba);
             seznamSluzeb.Add(nocniSluzba);
         }
+
         return seznamSluzeb;
     }
 
-    private static int ZjistiPocet(Oddeleni oddeleni, bool nocni)
+    public static bool Plati(Oddeleni oddeleni, Pravidlo pravidlo, int den, bool nocni)
+    {
+        if (pravidlo.Sluzba != "" && pravidlo.Sluzba != ZjistiTyp(nocni))
+        {
+            return false;
+        }
+
+        if (pravidlo.Dny.Count > 0 && !pravidlo.Dny.Contains(ZjistiDen(oddeleni, den)))
+        {
+            return false;
+        }
+
+        if (pravidlo.ZacinaDnem > 0 && den + 1 < pravidlo.ZacinaDnem)
+        {
+            return false;
+        }
+
+        if (pravidlo.KonciDnem > 0 && den + 1 > pravidlo.KonciDnem)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static int ZjistiPocet(Oddeleni oddeleni, int den, bool nocni)
     {
         int pocet = 0;
-        string typSluzby = ZjistiTyp(nocni);
         foreach (Pravidlo pravidlo in oddeleni.Pravidla)
         {
-            if (pravidlo.Typ == TypPravidla.Obsazeni)
+            if (pravidlo.Typ == TypPravidla.Obsazeni && Plati(oddeleni, pravidlo, den, nocni))
             {
-                if (pravidlo.Sluzba == typSluzby || pravidlo.Sluzba == "")
-                {
-                    pocet =  pravidlo.Pocet;
-                }
+                pocet = pravidlo.Pocet;
             }
         }
 
         return pocet;
     }
-    
+
     private static string ZjistiDen(Oddeleni oddeleni, int den)
     {
         DateOnly datum = oddeleni.Zacatek.AddDays(den);
@@ -70,50 +91,17 @@ public static class PripravaSluzeb
             return "denni";
         }
     }
-    
+
     private static void OdeberNedostupne(Oddeleni oddeleni, Sluzba sluzba)
     {
-        string typSluzby = ZjistiTyp(sluzba.Nocni);
-        string den = ZjistiDen(oddeleni, sluzba.Den);
-
         foreach (Pravidlo pravidlo in oddeleni.Pravidla)
         {
-            bool sediSluzba;
-            if (pravidlo.Sluzba == typSluzby || pravidlo.Sluzba == "")
-            {
-                sediSluzba = true;
-            }
-            else
-            {
-                sediSluzba = false;
-            }
-
-            bool sediDen;
-            if (pravidlo.Dny.Contains(den) || pravidlo.Dny.Count == 0)
-            {
-                sediDen = true;
-            }
-            else
-            {
-                sediDen = false;
-            }
-
-            if (pravidlo.Typ == TypPravidla.Nemuze && sediSluzba && sediDen)
+            if (pravidlo.Typ == TypPravidla.Nemuze && Plati(oddeleni, pravidlo, sluzba.Den, sluzba.Nocni))
             {
                 ulong cisloLekare = 1;
                 foreach (Lekar lekar in oddeleni.Lekari)
                 {
-                    bool jeDostupny;
-                    if ((sluzba.Dostupni & cisloLekare) != 0)
-                    {
-                        jeDostupny = true;
-                    }
-                    else
-                    {
-                        jeDostupny = false;
-                    }
-
-                    if (pravidlo.Lekari.Contains(lekar.Jmeno) && jeDostupny)
+                    if (pravidlo.Lekari.Contains(lekar.Jmeno) && (sluzba.Dostupni & cisloLekare) != 0)
                     {
                         sluzba.Dostupni -= cisloLekare;
                     }

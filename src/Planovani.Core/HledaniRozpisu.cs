@@ -6,9 +6,6 @@ public class HledaniRozpisu
     private ulong[] _rozpis;
     private long _pocetRozpisu;
     private bool _poNocniVolno = false;
-    private int[] _odslouzeno;
-    private int[] _minimum;
-    private int[] _maximum;
     private ulong[] _cisla;
     private List<Pravidlo> _pravidla;
     private ulong[] _skupiny;
@@ -17,6 +14,8 @@ public class HledaniRozpisu
     private List<ulong[]> _ulohy = new();
     private Rizeni _rizeni;
     private Vysledky _vysledky;
+    private bool[,] _plati;
+    private int[] _posledni;
         
 
     public long PocetRozpisu
@@ -39,43 +38,26 @@ public class HledaniRozpisu
         }
 
         int pocetLekaru = oddeleni.Lekari.Count;
-        _odslouzeno = new int[pocetLekaru];
-        _minimum = new int[pocetLekaru];
-        _maximum = new int[pocetLekaru];
         _cisla = new ulong[pocetLekaru];
         ulong cislo = 1;
-        
         for (int i = 0; i < pocetLekaru; i++)
         {
-            _maximum[i] = sluzby.Count;
             _cisla[i] = cislo;
             cislo *= 2;
-            foreach (Pravidlo pravidlo in oddeleni.Pravidla)
-            {
-                if (pravidlo.Lekari.Contains(oddeleni.Lekari[i].Jmeno))
-                {
-                    if (pravidlo.Typ == TypPravidla.Minimum)
-                    {
-                        _minimum[i] = pravidlo.Pocet;
-                    }
-
-                    if (pravidlo.Typ == TypPravidla.Maximum)
-                    {
-                        _maximum[i] = pravidlo.Pocet;
-                    }
-                }
-            }
         }
 
         _pravidla = oddeleni.Pravidla;
         _skupiny = new ulong[_pravidla.Count];
         _kolegove = new ulong[_pravidla.Count];
+        _plati = new bool[_pravidla.Count, sluzby.Count];
+        _posledni = new int[_pravidla.Count];
         for (int i = 0; i < _pravidla.Count; i++)
         {
+            bool proVsechny = _pravidla[i].Lekari.Count == 0 && _pravidla[i].Kvalifikace == "";
             for (int j = 0; j < pocetLekaru; j++)
             {
                 Lekar lekar = oddeleni.Lekari[j];
-                if (_pravidla[i].Lekari.Contains(lekar.Jmeno) || lekar.Kvalifikace.Contains(_pravidla[i].Kvalifikace))
+                if (proVsechny || _pravidla[i].Lekari.Contains(lekar.Jmeno) || lekar.Kvalifikace.Contains(_pravidla[i].Kvalifikace))
                 {
                     _skupiny[i] += _cisla[j];
                 }
@@ -83,6 +65,16 @@ public class HledaniRozpisu
                 if (_pravidla[i].Kolegove.Contains(lekar.Jmeno))
                 {
                     _kolegove[i] += _cisla[j];
+                }
+            }
+
+            _posledni[i] = -1;
+            for (int j = 0; j < sluzby.Count; j++)
+            {
+                _plati[i, j] = PripravaSluzeb.Plati(oddeleni, _pravidla[i], sluzby[j].Den, sluzby[j].Nocni);
+                if (_plati[i, j])
+                {
+                    _posledni[i] = j;
                 }
             }
         }
@@ -101,7 +93,7 @@ public class HledaniRozpisu
         }
         if (poradi == _sluzby.Count)
         {
-            if (MaMinimum() && _rizeni.ZapocitejRozpis())
+            if (_rizeni.ZapocitejRozpis())
             {
                 _pocetRozpisu++;
                 _vysledky.Pridej(_rozpis);
@@ -132,17 +124,58 @@ public class HledaniRozpisu
         return !_poNocniVolno;
     }
 
-    private bool MaMinimum()
+    private int Odslouzil(int pravidlo, ulong cislo, int poradi)
     {
-        for (int i = 0; i < _odslouzeno.Length; i++)
+        int pocet = 0;
+        for (int i = 0; i <= poradi; i++)
         {
-            if (_odslouzeno[i] < _minimum[i])
+            if (_plati[pravidlo, i] && (_rozpis[i] & cislo) != 0)
             {
-                return false;
+                pocet++;
+            }
+        }
+
+        return pocet;
+    }
+
+    private bool JePocetVPoradku(int pravidlo, int poradi)
+    {
+        foreach (ulong cislo in _cisla)
+        {
+            if ((_skupiny[pravidlo] & cislo) != 0)
+            {
+                int pocet = Odslouzil(pravidlo, cislo, poradi);
+                if (_pravidla[pravidlo].Typ == TypPravidla.Maximum && pocet > _pravidla[pravidlo].Pocet)
+                {
+                    return false;
+                }
+
+                if (_pravidla[pravidlo].Typ == TypPravidla.Minimum && poradi == _posledni[pravidlo] && pocet < _pravidla[pravidlo].Pocet)
+                {
+                    return false;
+                }
             }
         }
 
         return true;
+    }
+
+    private bool JeMocVKuse(int pravidlo, int poradi)
+    {
+        ulong slouzi = _rozpis[poradi] & _skupiny[pravidlo];
+        int den = _sluzby[poradi].Den;
+        for (int i = 1; i <= _pravidla[pravidlo].Pocet; i++)
+        {
+            if (den - i < 0)
+            {
+                return false;
+            }
+
+            int denni = (den - i) * 2;
+            slouzi &= _rozpis[denni] | _rozpis[denni + 1];
+        }
+
+        return slouzi != 0;
     }
 
     private void VyberLekare(int poradi, int zbyva, int prvni)
@@ -168,12 +201,10 @@ public class HledaniRozpisu
                 smi = false;
             }
 
-            if (smi && MaVolno(poradi, _cisla[i]) && _odslouzeno[i] < _maximum[i])
+            if (smi && MaVolno(poradi, _cisla[i]))
             {
                 _rozpis[poradi] += _cisla[i];
-                _odslouzeno[i]++;
-                VyberLekare(poradi, zbyva -1, i + 1);
-                _odslouzeno[i]--;
+                VyberLekare(poradi, zbyva - 1, i + 1);
                 _rozpis[poradi] -= _cisla[i];
             }
         }
@@ -197,6 +228,23 @@ public class HledaniRozpisu
     {
         for (int i = 0; i < _pravidla.Count; i++)
         {
+            if (!_plati[i, poradi])
+            {
+                continue;
+            }
+
+            if (_pravidla[i].Typ == TypPravidla.Minimum || _pravidla[i].Typ == TypPravidla.Maximum)
+            {
+                if (!JePocetVPoradku(i, poradi))
+                {
+                    return false;
+                }
+            }
+
+            if (_pravidla[i].Typ == TypPravidla.MaximumVKuse && JeMocVKuse(i, poradi))
+            {
+                return false;
+            }
             int pocet = SpocitejLekare(_rozpis[poradi] & _skupiny[i]);
             if (_pravidla[i].Typ == TypPravidla.Kvalifikace && pocet < _pravidla[i].Pocet)
             {
@@ -227,6 +275,7 @@ public class HledaniRozpisu
 
     public List<ulong[]> VytvorUlohy(int hloubka)
     {
+        _ulohy = new List<ulong[]>();
         _hloubka = hloubka;
         Obsad(0);
         _hloubka = -1;
@@ -239,18 +288,7 @@ public class HledaniRozpisu
         {
             _rozpis[i] = uloha[i];
         }
-
-        for (int i = 0; i < _cisla.Length; i++)
-        {
-            _odslouzeno[i] = 0;
-            for (int j = 0; j < hloubka; j++)
-            {
-                if ((_rozpis[j] & _cisla[i]) != 0)
-                {
-                    _odslouzeno[i]++;
-                }
-            }
-        }
+        
         Obsad(hloubka);
     }
 }

@@ -15,5 +15,6 @@ public enum TypPravidla
     Kvalifikace,
     NesmiSpolu,
     JenS,
-    NeDveNoci
+    NeDveNoci,
+    MaximumVKuse
 }

@@ -35,9 +35,14 @@ public class ParalelniHledani
         _oddeleni = oddeleni;
         _sluzby = PripravaSluzeb.Vytvor(oddeleni);
         _vysledky = new Vysledky(oddeleni, _sluzby);
-        _hloubka = Math.Min(4, _sluzby.Count);
         HledaniRozpisu hledani = new HledaniRozpisu(_oddeleni, _sluzby, _rizeni, _vysledky);
+        _hloubka = 1;
         _ulohy = hledani.VytvorUlohy(_hloubka);
+        while (_ulohy.Count < 100 && _hloubka < _sluzby.Count)
+        {
+            _hloubka++;
+            _ulohy = hledani.VytvorUlohy(_hloubka);
+        }
     }
 
     private void Pracuj(int index)

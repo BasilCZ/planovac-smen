@@ -9,6 +9,8 @@ public class Pravidlo
     private int _pocet;
     private string _kvalifikace = "";
     private List<string> _kolegove = new();
+    private int _zacinaDnem;
+    private int _konciDnem;
 
     public TypPravidla Typ
     {
@@ -50,5 +52,17 @@ public class Pravidlo
     {
         get => _kolegove;
         set => _kolegove = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public int ZacinaDnem
+    {
+        get => _zacinaDnem;
+        set => _zacinaDnem = value;
+    }
+
+    public int KonciDnem
+    {
+        get => _konciDnem;
+        set => _konciDnem = value;
     }
 }

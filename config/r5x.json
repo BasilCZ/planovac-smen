@@ -1,0 +1,16 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 7,
+  "Lekari": [
+    { "Jmeno": "Adam" },
+    { "Jmeno": "Barbora" },
+    { "Jmeno": "Cyril" },
+    { "Jmeno": "David" },
+    { "Jmeno": "Eva" },
+    { "Jmeno": "Filip" }
+  ],
+  "Pravidla": [
+    { "Typ": "Obsazeni", "Pocet": 2 },
+    { "Typ": "Nemuze", "Lekari": ["Adam", "Barbora", "Cyril", "David"], "Dny": ["pa"] }
+  ]
+}

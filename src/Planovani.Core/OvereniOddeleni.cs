@@ -50,11 +50,6 @@ public static class OvereniOddeleni
             return "chybí Pocet";
         }
 
-        if (pravidlo.Typ == TypPravidla.Obsazeni && pravidlo.Dny.Count > 0)
-        {
-            return "obsazení zatím nejde nastavit jen pro některé dny";
-        }
-
         if (pravidlo.Typ == TypPravidla.Kvalifikace && (pravidlo.Kvalifikace == "" || pravidlo.Pocet == 0))
         {
             return "chybí Kvalifikace nebo Pocet";
@@ -63,6 +58,31 @@ public static class OvereniOddeleni
         if (pravidlo.Typ == TypPravidla.JenS && pravidlo.Kolegove.Count == 0)
         {
             return "chybí Kolegove";
+        }
+        
+        if (pravidlo.Typ == TypPravidla.MaximumVKuse && pravidlo.Pocet == 0)
+        {
+            return "chybí Pocet";
+        }
+        
+        if ((pravidlo.Typ == TypPravidla.Nemuze || pravidlo.Typ == TypPravidla.NesmiSpolu) && pravidlo.Lekari.Count == 0)
+        {
+            return "chybí Lekari";
+        }
+
+        if (pravidlo.Typ == TypPravidla.PoNocniVolno && pravidlo.Lekari.Count > 0)
+        {
+            return "platí vždy pro všechny, Lekari tu nepiš";
+        }
+
+        if (pravidlo.ZacinaDnem < 0 || pravidlo.KonciDnem < 0)
+        {
+            return "čísla dnů začínají od 1";
+        }
+
+        if (pravidlo.KonciDnem > 0 && pravidlo.KonciDnem < pravidlo.ZacinaDnem)
+        {
+            return "KonciDnem je dřív než ZacinaDnem";
         }
 
         return "";
