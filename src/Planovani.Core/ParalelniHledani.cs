@@ -148,4 +148,20 @@ public class ParalelniHledani
     {
         return _vysledky.Uloz(cesta);
     }
+
+    public bool Preruseno
+    {
+        get
+        {
+            return _rizeni.Zastaveno;
+        }
+    }
+
+    public void Pockej()
+    {
+        foreach (Thread vlakno in _vlakna)
+        {
+            vlakno.Join();
+        }
+    }
 }

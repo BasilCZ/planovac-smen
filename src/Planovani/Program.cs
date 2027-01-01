@@ -3,13 +3,13 @@
 Thread.CurrentThread.Name = "Hlavní";
 Zaznam zaznam = new Zaznam();
 zaznam.Zapis("spuštění aplikace", 0, 0);
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
+Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vypadek.json");
 ParalelniHledani? hledani = null;
 bool konec = false;
 int limit = 0;
 int sekundy = 0;
 
-Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, konec");
+Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, vypadek, konec");
 while (!konec)
 {
     Console.Write("> ");
@@ -63,6 +63,10 @@ while (!konec)
                 Console.WriteLine($"Uloženo rozpisů: {hledani.UlozRozpisy("rozpisy.txt")}");
             }
 
+            break;
+        case "vypadek":
+            hledani?.Zastav();
+            Console.Write(Zastupitelnost.Proved(oddeleni,zaznam));
             break;
         default:
             Console.WriteLine("Neznámý příkaz");

@@ -72,4 +72,10 @@ public class Rizeni
             return false;
         }
     }
+
+    public bool Zastaveno
+    {
+        get => _zastaveno;
+        set => _zastaveno = value;
+    }
 }

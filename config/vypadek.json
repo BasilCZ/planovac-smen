@@ -1,0 +1,15 @@
+{
+  "Zacatek": "2027-01-04",
+  "PocetDni": 7,
+  "Lekari": [
+    { "Jmeno": "Adam", "Kvalifikace": ["chirurgie"] },
+    { "Jmeno": "Barbora", "Kvalifikace": ["chirurgie"] },
+    { "Jmeno": "David", "Kvalifikace": [] },
+    { "Jmeno": "Eva", "Kvalifikace": [] },
+    { "Jmeno": "Filip", "Kvalifikace": [] }
+  ],
+  "Pravidla": [
+    { "Typ": "Obsazeni", "Pocet": 2 },
+    { "Typ": "Kvalifikace", "Kvalifikace": "chirurgie", "Pocet": 1 }
+  ]
+}
