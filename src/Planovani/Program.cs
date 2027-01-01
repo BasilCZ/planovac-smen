@@ -76,7 +76,18 @@ while (!konec)
             }
             break;
         case "ukaz":
-            Console.WriteLine(hledani?.VypisRozpis(NactiCislo(casti)));
+            if (hledani == null)
+            {
+                Console.WriteLine("Nejdřív spusť výpočet příkazem start");
+                break;
+            }
+
+            int cisloRozpisu = NactiCislo(casti);
+            if (cisloRozpisu > 0)
+            {
+                VypisBarevne(hledani.VypisRozpis(cisloRozpisu));
+            }
+
             break;
         case "uloz":
             if (hledani != null)
@@ -147,4 +158,21 @@ static int NactiCislo(string[] casti)
     }
     Console.WriteLine("Zadej kladné celé číslo, např. limit 5");
     return 0;
+}
+
+static void VypisBarevne(string text)
+{
+    foreach (string radek in text.Split("\n"))
+    {
+        if (radek.Contains(" den"))
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+        } else if (radek.Contains(" noc"))
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+        }
+        
+        Console.WriteLine(radek);
+        Console.ResetColor();
+    }
 }

@@ -8,6 +8,7 @@ public class Vysledky
     private volatile bool _plno = false;
     private Oddeleni _oddeleni;
     private List<Sluzba> _sluzby;
+    private static string[] _dny = ["ne", "po", "út", "st", "čt", "pá", "so"];
 
     public Vysledky(Oddeleni oddeleni, List<Sluzba> sluzby)
     {
@@ -78,7 +79,7 @@ public class Vysledky
                 return $"Takový rozpis není, uložených je {_rozpisy.Count}\n";
             }
 
-            return PrevedNaText(cislo);
+            return PrevedNaText(cislo) + "\n" + SluzbyLekaru(cislo);
         }
     }
 
@@ -94,5 +95,54 @@ public class Vysledky
             File.WriteAllText(cesta,text);
             return _rozpisy.Count;
         }
+    }
+
+    private string SluzbyLekaru(int cislo)
+    {
+        ulong[] rozpis = _rozpisy[cislo - 1];
+        string text = "";
+        ulong cisloLekare = 1;
+        foreach (Lekar lekar in _oddeleni.Lekari)
+        {
+            string denni = "";
+            string nocni = "";
+            for (int i = 0; i < _sluzby.Count; i++)
+            {
+                if ((rozpis[i] & cisloLekare) != 0)
+                {
+                    DateOnly datum = _oddeleni.Zacatek.AddDays(_sluzby[i].Den);
+                    string den = $", {_dny[(int)datum.DayOfWeek]} {datum:dd.MM.}";
+                    if (_sluzby[i].Nocni)
+                    {
+                        nocni += den;
+                    }
+                    else
+                    {
+                        denni += den;
+                    }
+                }
+            }
+
+            string jmeno = lekar.Jmeno;
+            if (denni == "" && nocni == "")
+            {
+                text += $"{jmeno.PadRight(12)} bez služby\n";
+            }
+
+            if (denni != "")
+            {
+                text += $"{jmeno.PadRight(12)} den {denni.Substring(2)}\n";
+                jmeno = "";
+            }
+
+            if (nocni != "")
+            {
+                text += $"{jmeno.PadRight(12)} noc {nocni.Substring(2)}\n";
+            }
+
+            cisloLekare *= 2;
+        }
+
+        return text;
     }
 }
