@@ -1,15 +1,17 @@
-﻿using Planovani.Core;
+﻿using System.Text.Json;
+using Planovani.Core;
 
 Thread.CurrentThread.Name = "Hlavní";
 Zaznam zaznam = new Zaznam();
 zaznam.Zapis("spuštění aplikace", 0, 0);
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vypadek.json");
+Oddeleni oddeleni = new Oddeleni();
+int vlakna = Environment.ProcessorCount;
 ParalelniHledani? hledani = null;
 bool konec = false;
 int limit = 0;
 int sekundy = 0;
 
-Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, vypadek, konec");
+Console.WriteLine("Příkazy: nacti SOUBOR, vlakna N, start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, vypadek, konec");
 while (!konec)
 {
     Console.Write("> ");
@@ -17,9 +19,14 @@ while (!konec)
     switch (casti[0])
     {
         case "start":
+            if (oddeleni.Lekari.Count == 0)
+            {
+                Console.WriteLine("Nejdřív načti oddělení, např. nacti vu3");
+                break;
+            }
             hledani?.Zastav();
             hledani = new ParalelniHledani(oddeleni, limit, sekundy, zaznam);
-            hledani.Spust(8);
+            hledani.Spust(vlakna);
             break;
         case "pauza":
             hledani?.Pozastav();
@@ -47,12 +54,23 @@ while (!konec)
             sekundy = 0;
             break;
         case "limit":
-            limit = NactiCislo(casti);
-            sekundy = 0;
+            int novyLimit = NactiCislo(casti);
+            if (novyLimit > 0)
+            {
+                limit = novyLimit;
+                sekundy = 0;
+            }
             break;
         case "timeout":
-            sekundy = NactiCislo(casti);
-            limit = 0;
+            int noveSekundy = NactiCislo(casti);
+            if (noveSekundy > 3600)
+            {
+                Console.WriteLine("Nejvíc jde zadat 3600 sekund (hodina)");
+            } else if (noveSekundy > 0)
+            {
+                sekundy = noveSekundy;
+                limit = 0;
+            }
             break;
         case "ukaz":
             Console.WriteLine(hledani?.VypisRozpis(NactiCislo(casti)));
@@ -65,8 +83,52 @@ while (!konec)
 
             break;
         case "vypadek":
+            if (oddeleni.Lekari.Count == 0)
+            {
+                Console.WriteLine("Nejdřív načti oddělení, např. nacti vu3");
+                break;
+            }
             hledani?.Zastav();
             Console.Write(Zastupitelnost.Proved(oddeleni,zaznam));
+            break;
+        case "nacti":
+            if (casti.Length != 2)
+            {
+                Console.WriteLine("Napiš i název souboru ze složky config, např nacti vu3");
+                break;
+            }
+
+            try
+            {
+                string cesta = $"config/{casti[1].Replace(".json", "")}.json";
+                oddeleni = NacitaniOddeleni.Nacti(cesta);
+                hledani?.Zastav();
+                hledani = null;
+                zaznam.Zapis($"načten {cesta}", 0, 0);
+                Console.WriteLine(
+                    $"Načteno: {oddeleni.Lekari.Count} lékařů, {oddeleni.PocetDni} dní, {oddeleni.Pravidla.Count} pravidel");
+
+            }
+            catch (JsonException e)
+            {
+                Console.WriteLine($"Soubor je špatně zapsaný, podívej se na řádek {e.LineNumber + 1} nebo těsně nad něj");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Nenačteno. {e.Message}");
+            }
+
+            break;
+        case "vlakna":
+            int novaVlakna = NactiCislo(casti);
+            if (novaVlakna > Environment.ProcessorCount)
+            {
+                Console.WriteLine($"Tento počítač zvládne naráz nejvýš {Environment.ProcessorCount} vláken");
+            } else if (novaVlakna > 0)
+            {
+                vlakna = novaVlakna;
+            }
+
             break;
         default:
             Console.WriteLine("Neznámý příkaz");

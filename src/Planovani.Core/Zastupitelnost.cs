@@ -24,7 +24,7 @@ public static class Zastupitelnost
             
             zaznam.Zapis($"výpadek {chybejici.Jmeno}", 0, 0);
             ParalelniHledani hledani = new ParalelniHledani(zbytek, 1, 5, zaznam);
-            hledani.Spust(8);
+            hledani.Spust(Environment.ProcessorCount);
             hledani.Pockej();
 
             string vysledek;
