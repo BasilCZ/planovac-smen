@@ -17,11 +17,16 @@ public class HledaniRozpisu
     private Vysledky _vysledky;
     private bool[,] _plati;
     private int[] _posledni;
-        
+    private long _vyzkouseno;
 
     public long PocetRozpisu
     {
         get => Interlocked.Read(ref _pocetRozpisu);
+    }
+
+    public long Vyzkouseno
+    {
+        get => Interlocked.Read(ref _vyzkouseno);
     }
 
     public HledaniRozpisu(Oddeleni oddeleni, List<Sluzba> sluzby, Rizeni rizeni, Vysledky vysledky)
@@ -183,6 +188,7 @@ public class HledaniRozpisu
     {
         if (zbyva == 0)
         {
+            _vyzkouseno++;
             if (JeSluzbaPlatna(poradi))
             {
                 Obsad(poradi + 1);

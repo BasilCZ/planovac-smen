@@ -16,6 +16,18 @@ int limit = 0;
 int sekundy = 0;
 
 Console.WriteLine("Příkazy: nacti SOUBOR, vlakna N, start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, vypadek, konec");
+Timer titulek = new Timer(nic =>
+{
+    ParalelniHledani? aktualni = hledani;
+    if (aktualni == null)
+    {
+        Console.Title = "Plánovač směn lékařů";
+    }
+    else
+    {
+        Console.Title = aktualni.Prubeh();
+    }
+}, null, 0, 100);
 while (!konec)
 {
     Console.Write("> ");
@@ -29,8 +41,9 @@ while (!konec)
                 break;
             }
             hledani?.Zastav();
-            hledani = new ParalelniHledani(oddeleni, limit, sekundy, zaznam);
-            hledani.Spust(vlakna);
+            ParalelniHledani nove = new ParalelniHledani(oddeleni, limit, sekundy, zaznam);
+            nove.Spust(vlakna);
+            hledani = nove;
             break;
         case "pauza":
             hledani?.Pozastav();
@@ -150,6 +163,7 @@ while (!konec)
             break;
     }
 }
+titulek.Dispose();
 
 static int NactiCislo(string[] casti)
 {

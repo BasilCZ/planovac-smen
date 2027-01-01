@@ -1,4 +1,6 @@
 // Vlákna a rozdělení práce (Ondřej Kučera, C4c)
+using System.Diagnostics;
+
 namespace Planovani.Core;
 
 public class ParalelniHledani
@@ -14,6 +16,8 @@ public class ParalelniHledani
     private int[] _uloha = [];
     private Vysledky _vysledky;
     private Zaznam _zaznam;
+    private int _hotovo;
+    private Stopwatch _cas = new Stopwatch();
 
     public long PocetRozpisu
     {
@@ -54,9 +58,14 @@ public class ParalelniHledani
             while (cislo < _ulohy.Count && _rizeni.SmiPokracovat())
             {
                 _uloha[index] = cislo + 1;
-                _zaznam.Zapis("start", cislo+1, 0);
+                _zaznam.Zapis("start", cislo + 1, 0);
                 long predtim = _hledani[index].PocetRozpisu;
                 _hledani[index].VyresUlohu(_ulohy[cislo], _hloubka);
+                if (!_rizeni.Zastaveno)
+                {
+                    Interlocked.Increment(ref _hotovo);
+                }
+
                 _zaznam.Zapis("hotovo", cislo + 1, _hledani[index].PocetRozpisu - predtim);
                 cislo = Interlocked.Increment(ref _posledniUloha);
             }
@@ -73,6 +82,7 @@ public class ParalelniHledani
     {
         _zaznam.Zapis("spuštění", _ulohy.Count, 0);
         _rizeni.SpustOdpocet();
+        _cas.Start();
         _vlakna = new Thread[pocetVlaken];
         _hledani = new HledaniRozpisu[pocetVlaken];
         _uloha = new int[pocetVlaken];
@@ -93,6 +103,7 @@ public class ParalelniHledani
 
     public void Pozastav()
     {
+        _cas.Stop();
         _rizeni.Pozastav();
         _zaznam.Zapis("pauza", 0, PocetRozpisu);
     }
@@ -100,6 +111,7 @@ public class ParalelniHledani
     public void Pokracuj()
     {
         _rizeni.Pokracuj();
+        _cas.Start();
         _zaznam.Zapis("pokračování", 0, PocetRozpisu);
     }
 
@@ -113,7 +125,7 @@ public class ParalelniHledani
         _zaznam.Zapis("zastavení", 0, PocetRozpisu);
     }
 
-    public string Stav()
+    private string ZjistiStav()
     {
         string stav = "neběží";
         foreach (Thread vlakno in _vlakna)
@@ -128,7 +140,7 @@ public class ParalelniHledani
         {
             stav = "pozastaveno";
         }
-        
+
         if (stav == "neběží" && _vlakna.Length > 0)
         {
             if (_rizeni.Zastaveno)
@@ -145,6 +157,29 @@ public class ParalelniHledani
             }
         }
 
+        return stav;
+    }
+
+    public string Prubeh()
+    {
+        string stav = ZjistiStav();
+        if (stav != "běží" && stav != "pozastaveno")
+        {
+            _cas.Stop();
+        }
+
+        int procenta = 100;
+        if (_ulohy.Count > 0)
+        {
+            procenta = _hotovo * 100 / _ulohy.Count;
+        }
+
+        return $"{procenta} % | {stav} | vyzkoušeno: {Vyzkouseno:N0} | nalezeno: {PocetRozpisu:N0} | {_cas.Elapsed.TotalSeconds:N0} s";
+    }
+
+    public string Stav()
+    {
+        string stav = ZjistiStav();
         int rozdano = Math.Min(_posledniUloha + 1, _ulohy.Count);
         string text = $"Stav: {stav}, rozpisů: {PocetRozpisu:N0}, rozdáno úloh: {rozdano} z {_ulohy.Count}\n";
         for (int i = 0; i < _vlakna.Length; i++)
@@ -184,6 +219,20 @@ public class ParalelniHledani
         foreach (Thread vlakno in _vlakna)
         {
             vlakno.Join();
+        }
+    }
+    
+    public long Vyzkouseno
+    {
+        get
+        {
+            long soucet = 0;
+            foreach (HledaniRozpisu hledani in _hledani)
+            {
+                soucet += hledani.Vyzkouseno;
+            }
+
+            return soucet;
         }
     }
 }
