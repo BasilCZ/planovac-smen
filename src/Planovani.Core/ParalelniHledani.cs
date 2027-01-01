@@ -7,7 +7,7 @@ public class ParalelniHledani
     private List<ulong[]> _ulohy;
     private int _hloubka;
     private int _posledniUloha = -1;
-    private Rizeni _rizeni = new Rizeni();
+    private Rizeni _rizeni;
     private Thread[] _vlakna = [];
     private HledaniRozpisu[] _hledani = [];
     private int[] _uloha = [];
@@ -26,8 +26,9 @@ public class ParalelniHledani
         }
     }
 
-    public ParalelniHledani(Oddeleni oddeleni)
+    public ParalelniHledani(Oddeleni oddeleni, long limit, int sekundy)
     {
+        _rizeni = new Rizeni(limit, sekundy);
         _oddeleni = oddeleni;
         _sluzby = PripravaSluzeb.Vytvor(oddeleni);
         _hloubka = Math.Min(4, _sluzby.Count);
@@ -50,6 +51,7 @@ public class ParalelniHledani
     
     public void Spust(int pocetVlaken)
     {
+        _rizeni.SpustOdpocet();
         _vlakna = new Thread[pocetVlaken];
         _hledani = new HledaniRozpisu[pocetVlaken];
         _uloha = new int[pocetVlaken];

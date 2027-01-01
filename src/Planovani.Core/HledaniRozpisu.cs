@@ -99,7 +99,7 @@ public class HledaniRozpisu
         }
         if (poradi == _sluzby.Count)
         {
-            if (MaMinimum())
+            if (MaMinimum() && _rizeni.ZapocitejRozpis())
             {
                 _pocetRozpisu++;
             }

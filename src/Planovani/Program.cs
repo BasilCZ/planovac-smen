@@ -3,17 +3,19 @@
 Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
 ParalelniHledani? hledani = null;
 bool konec = false;
+int limit = 0;
+int sekundy = 0;
 
-Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, konec");
+Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, konec");
 while (!konec)
 {
     Console.Write("> ");
-    string prikaz = Console.ReadLine() ?? "konec";
-    switch (prikaz)
+    string[] casti = (Console.ReadLine() ?? "konec").Split(' ');
+    switch (casti[0])
     {
         case "start":
             hledani?.Zastav();
-            hledani = new ParalelniHledani(oddeleni);
+            hledani = new ParalelniHledani(oddeleni, limit, sekundy);
             hledani.Spust(8);
             break;
         case "pauza":
@@ -29,7 +31,6 @@ while (!konec)
                 hledani.Zastav();
                 Console.WriteLine($"Nalezeno rozpisů: {hledani.PocetRozpisu}");
             }
-
             break;
         case "konec":
             hledani?.Zastav();
@@ -38,8 +39,30 @@ while (!konec)
         case "stav":
             Console.Write(hledani?.Stav());
             break;
+        case "vse":
+            limit = 0;
+            sekundy = 0;
+            break;
+        case "limit":
+            limit = NactiCislo(casti);
+            sekundy = 0;
+            break;
+        case "timeout":
+            sekundy = NactiCislo(casti);
+            limit = 0;
+            break;
         default:
             Console.WriteLine("Neznámý příkaz");
             break;
     }
+}
+
+static int NactiCislo(string[] casti)
+{
+    if (casti.Length == 2 && int.TryParse(casti[1], out int cislo) && cislo > 0)
+    {
+        return cislo;
+    }
+    Console.WriteLine("Zadej kladné celé číslo, např. limit 5");
+    return 0;
 }
