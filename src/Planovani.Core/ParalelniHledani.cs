@@ -11,6 +11,7 @@ public class ParalelniHledani
     private Thread[] _vlakna = [];
     private HledaniRozpisu[] _hledani = [];
     private int[] _uloha = [];
+    private Vysledky _vysledky;
 
     public long PocetRozpisu
     {
@@ -31,8 +32,9 @@ public class ParalelniHledani
         _rizeni = new Rizeni(limit, sekundy);
         _oddeleni = oddeleni;
         _sluzby = PripravaSluzeb.Vytvor(oddeleni);
+        _vysledky = new Vysledky(oddeleni, _sluzby);
         _hloubka = Math.Min(4, _sluzby.Count);
-        HledaniRozpisu hledani = new HledaniRozpisu(_oddeleni, _sluzby, _rizeni);
+        HledaniRozpisu hledani = new HledaniRozpisu(_oddeleni, _sluzby, _rizeni, _vysledky);
         _ulohy = hledani.VytvorUlohy(_hloubka);
     }
 
@@ -57,7 +59,7 @@ public class ParalelniHledani
         _uloha = new int[pocetVlaken];
         for (int i = 0; i < pocetVlaken; i++)
         {
-            _hledani[i] = new HledaniRozpisu(_oddeleni, _sluzby, _rizeni);
+            _hledani[i] = new HledaniRozpisu(_oddeleni, _sluzby, _rizeni, _vysledky);
         }
 
         for (int i = 0; i < pocetVlaken; i++)
@@ -119,5 +121,15 @@ public class ParalelniHledani
         }
 
         return text;
+    }
+
+    public string VypisRozpis(int cislo)
+    {
+        return _vysledky.Vypis(cislo);
+    }
+
+    public int UlozRozpisy(string cesta)
+    {
+        return _vysledky.Uloz(cesta);
     }
 }

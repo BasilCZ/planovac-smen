@@ -16,6 +16,7 @@ public class HledaniRozpisu
     private int _hloubka = -1;
     private List<ulong[]> _ulohy = new();
     private Rizeni _rizeni;
+    private Vysledky _vysledky;
         
 
     public long PocetRozpisu
@@ -23,8 +24,9 @@ public class HledaniRozpisu
         get => Interlocked.Read(ref _pocetRozpisu);
     }
 
-    public HledaniRozpisu(Oddeleni oddeleni, List<Sluzba> sluzby, Rizeni rizeni)
+    public HledaniRozpisu(Oddeleni oddeleni, List<Sluzba> sluzby, Rizeni rizeni, Vysledky vysledky)
     {
+        _vysledky = vysledky;
         _sluzby = sluzby;
         _rozpis = new ulong[sluzby.Count];
         _rizeni = rizeni;
@@ -102,6 +104,7 @@ public class HledaniRozpisu
             if (MaMinimum() && _rizeni.ZapocitejRozpis())
             {
                 _pocetRozpisu++;
+                _vysledky.Pridej(_rozpis);
             }
             return;
         }

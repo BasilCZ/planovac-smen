@@ -1,12 +1,12 @@
 ﻿using Planovani.Core;
 
-Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vt2.json");
+Oddeleni oddeleni = NacitaniOddeleni.Nacti("config/vu3.json");
 ParalelniHledani? hledani = null;
 bool konec = false;
 int limit = 0;
 int sekundy = 0;
 
-Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, konec");
+Console.WriteLine("Příkazy: start, pauza, pokracuj, stop, stav, vse, limit N, timeout X, ukaz N, uloz, konec");
 while (!konec)
 {
     Console.Write("> ");
@@ -50,6 +50,16 @@ while (!konec)
         case "timeout":
             sekundy = NactiCislo(casti);
             limit = 0;
+            break;
+        case "ukaz":
+            Console.WriteLine(hledani?.VypisRozpis(NactiCislo(casti)));
+            break;
+        case "uloz":
+            if (hledani != null)
+            {
+                Console.WriteLine($"Uloženo rozpisů: {hledani.UlozRozpisy("rozpisy.txt")}");
+            }
+
             break;
         default:
             Console.WriteLine("Neznámý příkaz");
